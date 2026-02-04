@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@layer base {
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+  }
+
+  /* Smooth animations */
+  * {
+    scroll-behavior: smooth;
+  }
+
+  /* Touch-action for mobile */
+  html {
+    touch-action: manipulation;
+  }
+}
+
+@layer utilities {
+  /* Prevent text selection in certain areas */
+  .no-select {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
