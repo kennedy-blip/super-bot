@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="application-name" content="{{ site.name }}" />
+    <meta name="generator" content="{{ site.generator }}" />
+    <title>{{ site.title }}</title>
+    <link rel="stylesheet" href="./static/css/site.css" />
+  </head>
+  <body>
+    {# Inline icon sprite: same Lucide-style paths the React components used. #}
+    <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></symbol>
+      <symbol id="i-attach" viewBox="0 0 24 24"><path d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></symbol>
+      <symbol id="i-spinner" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></symbol>
+    </svg>
+
+    <div id="root" class="app">
+      <!-- Incognito privacy screen -->
+      <div id="incognito-overlay" class="incognito-overlay" hidden>
+        <div class="incognito-overlay__inner">
+          <div class="incognito-overlay__icon">
+            <svg class="icon icon--xl"><use href="#i-eye-off" /></svg>
+          </div>
+          <h2 class="incognito-overlay__title">{{ site.incognito.hiddenTitle }}</h2>
+          <p class="incognito-overlay__hint">{{ site.incognito.hiddenHint }}</p>
+          <div class="incognito-overlay__dots">
+            <span class="dot dot--dim"></span>
+            <span class="dot dot--dim dot--delay-1"></span>
+            <span class="dot dot--dim dot--delay-2"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <header class="chat-header">
+        <div class="chat-header__brand">
+          <div class="chat-header__logo">
+            <svg class="icon"><use href="#i-chat" /></svg>
+          </div>
+          <div>
+            <h1 class="chat-header__title">AI Assistant</h1>
+            <div class="chat-header__meta">
+              <span class="chat-header__tagline">{{ site.tagline }}</span>
+              <span id="incognito-badge" class="badge" hidden>{{ site.incognito.badgeOn }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-header__actions">
+          <button id="clear-chat" type="button" class="icon-button" title="{{ site.chat.clearChat }}" aria-label="{{ site.chat.clearChat }}">
+            <svg class="icon"><use href="#i-trash" /></svg>
+          </button>
+          <button id="open-settings" type="button" class="icon-button" title="{{ site.chat.openSettings }}" aria-label="{{ site.chat.openSettings }}">
+            <svg class="icon"><use href="#i-settings" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Welcome / conversation -->
+      <main class="chat-main">
+        <section id="welcome-screen" class="welcome">
+          <div class="welcome__inner">
+            <div class="welcome__logo">
+              <svg class="icon icon--xl"><use href="#i-bulb" /></svg>
+            </div>
+            <h2 class="welcome__heading">{{ site.welcome.heading }}</h2>
+            <p class="welcome__subheading">{{ site.welcome.subheading }}</p>
+
+            <button id="welcome-cta" type="button" class="button button--primary welcome__cta">
+              <svg class="icon"><use href="#i-key" /></svg>
+              {{ site.welcome.cta }}
+            </button>
+
+            <ul class="feature-grid">
+              {% for feature in site.features %}
+              <li class="feature-card">
+                <div class="feature-card__icon">
+                  <svg class="icon"><use href="#i-{{ {'voice': 'mic', 'image': 'image', 'video': 'video', 'screen': 'monitor', 'folder': 'folder', 'incognito': 'eye-off'}[feature.id] }}" /></svg>
+                </div>
+                <h3 class="feature-card__title">{{ feature.title }}</h3>
+                <p class="feature-card__text">{{ feature.description }}</p>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </section>
+
+        <div id="message-list" class="message-list" hidden></div>
+      </main>
+
+      <!-- Composer -->
+      <div class="composer">
+        <div id="attachment-preview" class="attachment-preview" hidden></div>
+
+        <div class="composer__box">
+          <div class="composer__actions">
+            <input id="file-input" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.txt" multiple hidden />
+            <button id="attach-file" type="button" class="icon-button" title="{{ site.chat.uploadFile }}" aria-label="{{ site.chat.uploadFile }}">
+              <svg class="icon"><use href="#i-attach" /></svg>
+            </button>
+
+            <input id="folder-input" type="file" multiple hidden webkitdirectory directory />
+            <button id="attach-folder" type="button" class="icon-button" title="{{ site.chat.uploadFolder }}" aria-label="{{ site.chat.uploadFolder }}">
+              <svg class="icon"><use href="#i-folder" /></svg>
+            </button>
+
+            <button id="capture-screen" type="button" class="icon-button" title="{{ site.chat.captureScreen }}" aria-label="{{ site.chat.captureScreen }}">
+              <svg class="icon"><use href="#i-monitor" /></svg>
+            </button>
+
+            <button id="toggle-voice" type="button" class="icon-button" title="{{ site.chat.startVoice }}" aria-label="{{ site.chat.startVoice }}" hidden>
+              <svg class="icon"><use href="#i-mic" /></svg>
+            </button>
+          </div>
+
+          <textarea
+            id="message-input"
+            class="composer__input"
+            rows="1"
+            placeholder="{{ site.chat.placeholder }}"
+            aria-label="{{ site.chat.placeholder }}"
+          ></textarea>
+
+          <button id="send-message" type="button" class="composer__send" title="Send message" aria-label="Send message" disabled>
+            <svg id="send-icon" class="icon"><use href="#i-send" /></svg>
+            <svg id="send-spinner" class="icon spinning" hidden><use href="#i-spinner" /></svg>
+          </button>
+        </div>
+
+        <div id="listening-indicator" class="listening" hidden>
+          <span class="listening__dot"></span>
+          {{ site.chat.listening }}
+        </div>
+      </div>
+
+      <!-- Settings modal -->
+      <div id="settings-modal" class="modal" hidden>
+        <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <div class="modal__header">
+            <h2 id="settings-title" class="modal__title">{{ site.settings.title }}</h2>
+            <button id="close-settings" type="button" class="icon-button" aria-label="Close settings">
+              <svg class="icon"><use href="#i-x" /></svg>
+            </button>
+          </div>
+
+          <div class="modal__body">
+            <div class="field">
+              <label class="field__label" for="api-key-input">{{ site.settings.apiKeyLabel }}</label>
+              <div class="field__control">
+                <input id="api-key-input" class="field__input" type="password" placeholder="{{ site.settings.apiKeyPlaceholder }}" autocomplete="off" spellcheck="false" />
+                <button id="toggle-api-key" type="button" class="field__toggle" aria-label="Show API key">
+                  <svg id="api-key-eye" class="icon"><use href="#i-eye" /></svg>
+                  <svg id="api-key-eye-off" class="icon" hidden><use href="#i-eye-off" /></svg>
+                </button>
+              </div>
+              <p class="field__help">
+                {{ site.settings.apiKeyHelpPrefix }}
+                <a href="{{ site.settings.apiKeyHelpUrl }}" target="_blank" rel="noopener noreferrer">{{ site.settings.apiKeyHelpLinkText }}</a>
+              </p>
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <span class="field__label">{{ site.settings.incognitoLabel }}</span>
+                <p class="field__hint">{{ site.settings.incognitoHelp }}</p>
+              </div>
+              <button id="incognito-toggle" type="button" class="switch" role="switch" aria-checked="false" aria-label="{{ site.settings.incognitoLabel }}">
+                <span class="switch__knob"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="modal__footer">
+            <button id="cancel-settings" type="button" class="button button--ghost">{{ site.settings.cancel }}</button>
+            <button id="save-settings" type="button" class="button button--primary">{{ site.settings.save }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./static/js/site-config.js"></script>
+    <script src="./static/js/app.js"></script>
+  </body>
+</html>
