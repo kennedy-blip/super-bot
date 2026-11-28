@@ -1,30 +1,19 @@
 {
-  "name": "react-vite-tailwind",
+  "name": "super-bot",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
     "build": "node node_modules/vite/bin/vite.js build",
-    "preview": "vite preview"
+    "dev": "node node_modules/vite/bin/vite.js",
+    "preview": "node node_modules/vite/bin/vite.js preview",
+    "test": "bash static-site/tests/run_all.sh",
+    "verify": "python3 static-site/tests/verify_render_build.py"
   },
   "dependencies": {
-    "@google/genai": "^1.39.0",
-    "clsx": "2.1.1",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "tailwind-merge": "3.4.0"
+    "vite": "7.2.4"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "4.1.17",
-    "@types/node": "^22.0.0",
-    "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "5.1.1",
-    "jsdom": "^31.0.1",
-    "tailwindcss": "4.1.17",
-    "typescript": "5.9.3",
-    "vite": "7.2.4",
-    "vite-plugin-singlefile": "2.3.0"
+    "jsdom": "^31.0.1"
   }
 }

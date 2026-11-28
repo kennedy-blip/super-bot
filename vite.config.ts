@@ -8,9 +8,12 @@ const siteRoot = path.join(repoRoot, "static-site");
 const generatedRoot = path.join(siteRoot, "dist");
 const publishRoot = path.join(repoRoot, "dist");
 
-// Render's existing build contract runs `vite build` and publishes `dist`, so
-// Vite is kept purely as the publisher: it shells out to the Python/Jinja2
-// generator and then copies the rendered files to the repository-root dist/.
+// Render's build command is unchanged:
+//   npm ci && ./node_modules/.bin/vite build
+// with publish directory `dist`. Vite is therefore only a publisher here: it
+// shells out to the Python/Jinja2 generator, then copies the rendered files to
+// the repository-root dist/ so the published bytes are exactly the Python
+// build output (no bundling, no hashed asset names).
 const result = spawnSync(process.execPath, [path.join(siteRoot, "tests", "run_build.mjs")], {
   cwd: repoRoot,
   stdio: "inherit",
@@ -20,11 +23,7 @@ if (result.status !== 0) {
   throw new Error(`static-site build failed with status ${result.status}`);
 }
 
-/**
- * Vite renders its own copy of index.html; that output is discarded and the
- * generated site is copied verbatim so the published files are byte-identical
- * to the Jinja2 build (same hashes, same relative paths, no bundling).
- */
+/** Discard Vite's own render and publish the generated site verbatim. */
 function publishGeneratedSite() {
   return {
     name: "superbot:publish-generated-site",
@@ -33,7 +32,7 @@ function publishGeneratedSite() {
         rmSync(path.join(publishRoot, entry), { recursive: true, force: true });
       }
       cpSync(generatedRoot, publishRoot, { recursive: true });
-      console.log(`[superbot] copied static-site/dist -> dist`);
+      console.log("[superbot] copied static-site/dist -> dist");
     },
   };
 }
