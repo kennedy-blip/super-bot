@@ -15,7 +15,7 @@ python3 -m unittest discover -s static-site/tests -p 'test_build.py'
 echo "== jsdom interaction tests (generated output) =="
 node static-site/tests/test_interactions.cjs
 
-echo "== production-equivalent build (npm install && npm run build) =="
+echo "== production-equivalent build (npm ci && ./node_modules/.bin/vite build) =="
 python3 static-site/tests/verify_render_build.py --keep
 
 echo "== jsdom interaction tests (published dist/) =="

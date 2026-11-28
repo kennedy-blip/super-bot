@@ -30,13 +30,13 @@ jobs:
           python3 --version
           echo "tracked node_modules entries: $(git ls-files node_modules | wc -l)"
 
-      - name: Install dependencies (Render build step)
-        run: npm install
-
-      - name: Production build command
+      - name: Production build command (exactly Render's setting)
         env:
           SUPERBOT_DISABLE_DOTENV: "1"
-        run: npm run build
+        # Render service srv-d61sulpr0fns73d3qlug:
+        #   Build Command: npm ci && ./node_modules/.bin/vite build
+        #   Publish Directory: dist
+        run: npm ci && ./node_modules/.bin/vite build
 
       - name: Assert published output
         run: |

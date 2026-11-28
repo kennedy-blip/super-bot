@@ -29,6 +29,11 @@ import urllib.request
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# Verbatim from the Render service settings (srv-d61sulpr0fns73d3qlug):
+#   Build Command: npm ci && ./node_modules/.bin/vite build
+#   Publish Directory: dist
+RENDER_COMMAND = "npm ci && ./node_modules/.bin/vite build"
 SKIP = {"node_modules", ".git", "dist", ".venv", "__pycache__", ".arena", "static-site/dist"}
 
 
@@ -61,8 +66,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--command",
-        default="npm install && npm run build",
-        help="production build command (default mirrors Render: npm install && npm run build)",
+        default=RENDER_COMMAND,
+        help=f"production build command (default is Render's live setting: {RENDER_COMMAND})",
     )
     parser.add_argument("--keep", action="store_true", help="keep the temp checkout for inspection")
     args = parser.parse_args()
