@@ -1,0 +1,67 @@
+name: Verify production build
+
+# Mirrors Render's build contract on a clean Linux runner: the repository is
+# checked out fresh and the same command Render runs is executed here.
+on:
+  push:
+    branches:
+      - "arena/**"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Show build environment
+        run: |
+          node --version
+          npm --version
+          python3 --version
+          echo "tracked node_modules entries: $(git ls-files node_modules | wc -l)"
+
+      - name: Install dependencies (Render build step)
+        run: npm install
+
+      - name: Production build command
+        env:
+          SUPERBOT_DISABLE_DOTENV: "1"
+        run: npm run build
+
+      - name: Assert published output
+        run: |
+          set -euo pipefail
+          for f in index.html build-info.json static/css/site.css static/js/app.js static/js/site-config.js; do
+            test -f "dist/$f" || { echo "missing dist/$f"; exit 1; }
+          done
+          ! grep -q AIza dist/static/js/site-config.js || { echo "API key leaked into artifact"; exit 1; }
+          python3 - <<'PY'
+          import json
+          info = json.load(open("dist/build-info.json"))
+          assert info["generator"] == "python-jinja2", info
+          assert info["app"] == "SuperBot", info
+          print("artifact:", info)
+          PY
+
+      - name: Unit and interaction tests
+        env:
+          SUPERBOT_DISABLE_DOTENV: "1"
+        run: |
+          python3 -m unittest discover -s static-site/tests -p 'test_build.py'
+          node static-site/tests/test_interactions.cjs --built
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: superbot-dist
+          path: dist/
+          if-no-files-found: error
