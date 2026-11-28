@@ -142,6 +142,34 @@ def main() -> int:
         server.shutdown()
         server.server_close()
 
+    # Second scenario: a pristine `git archive` checkout. Every tracked
+    # node_modules file lands at mode 100644 there, so this proves the build no
+    # longer depends on the exec bit of node_modules/.bin (the failure mode that
+    # broke the first CI run).
+    archive = Path(tempfile.mkdtemp(prefix="superbot-archive-"))
+    subprocess.run(
+        f"git -C {REPO_ROOT} archive HEAD | tar -x -C {archive}",
+        shell=True,
+        check=True,
+        capture_output=True,
+    )
+    result = subprocess.run(args.command, shell=True, cwd=archive, env=env, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(result.stdout[-3000:], result.stderr[-3000:], file=sys.stderr)
+        print("[verify] FAIL pristine-checkout build", file=sys.stderr)
+        return 1
+    archived = sorted(p.relative_to(archive / "dist").as_posix() for p in (archive / "dist").rglob("*") if p.is_file())
+    if archived != files:
+        print(f"[verify] FAIL archive build published {archived}, expected {files}", file=sys.stderr)
+        return 1
+    for name in files:
+        if (archive / "dist" / name).read_bytes() != (publish / name).read_bytes():
+            print(f"[verify] FAIL archive build differs for {name}", file=sys.stderr)
+            return 1
+    print("[verify] PASS pristine git-archive checkout builds byte-identical output")
+    if not args.keep:
+        shutil.rmtree(archive, ignore_errors=True)
+
     if args.keep:
         print(f"[verify] kept clean checkout at {checkout}")
     else:
