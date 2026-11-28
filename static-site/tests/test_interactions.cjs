@@ -30,6 +30,15 @@ const html = fs.readFileSync(path.join(siteDir, "index.html"), "utf8");
 const appJs = fs.readFileSync(path.join(siteDir, "static", "js", "app.js"), "utf8");
 const configJs = fs.readFileSync(path.join(siteDir, "static", "js", "site-config.js"), "utf8");
 
+if (configJs.includes("AIza")) {
+  console.error(
+    "[test] refusing to test an artifact that embeds the API key; " +
+      "rebuild with SUPERBOT_DISABLE_DOTENV=1 (or use static-site/tests/run_all.sh)"
+  );
+  process.exit(1);
+}
+
+
 let passed = 0;
 const failures = [];
 

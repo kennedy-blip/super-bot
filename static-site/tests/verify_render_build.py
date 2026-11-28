@@ -73,7 +73,8 @@ def main() -> int:
     print(f"[verify] tracked tree copied ({sum(1 for _ in checkout.rglob('*'))} entries)")
 
     env = dict(os.environ)
-    env.pop("VITE_GEMINI_API_KEY", None)  # simulate a Render build without the env var
+    env.pop("VITE_GEMINI_API_KEY", None)  # simulate a build without the Render env var
+    env["SUPERBOT_DISABLE_DOTENV"] = "1"  # never certify an artifact that carries the secret
     result = subprocess.run(args.command, shell=True, cwd=checkout, env=env, capture_output=True, text=True)
     print(result.stdout[-4000:])
     if result.returncode != 0:
@@ -135,12 +136,15 @@ def main() -> int:
         status, body = fetch(base + "/build-info.json")
         info = json.loads(body)
         assert info["generator"] == "python-jinja2", info
+        assert info["preconfiguredApiKey"] is False, "key must not be in a public artifact"
         print(f"[verify] PASS build marker generator={info['generator']} python={info['python']}")
     finally:
         server.shutdown()
         server.server_close()
 
-    if not args.keep:
+    if args.keep:
+        print(f"[verify] kept clean checkout at {checkout}")
+    else:
         shutil.rmtree(checkout, ignore_errors=True)
     print("[verify] ALL CHECKS PASSED")
     return 0

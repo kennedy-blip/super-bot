@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -22,7 +23,7 @@ class BuildTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = Path(cls.tmp.name) / "dist"
-        site_build.build(cls.out)
+        site_build.build(cls.out, env_vars={})
         cls.html = (cls.out / "index.html").read_text(encoding="utf-8")
         cls.data = json.loads((SITE_ROOT / "data" / "site.json").read_text(encoding="utf-8"))
 
@@ -90,15 +91,51 @@ class BuildTests(unittest.TestCase):
             self.assertIn('"geminiApiKey": "test-key-value"', config)
 
 
+class ApiKeyResolutionTests(unittest.TestCase):
+    def test_process_env_wins(self) -> None:
+        key, source = site_build.resolve_api_key(
+            {"VITE_GEMINI_API_KEY": "from-env"}, {"VITE_GEMINI_API_KEY": "from-dotenv"}
+        )
+        self.assertEqual((key, source), ("from-env", "env"))
+
+    def test_dotenv_used_when_env_absent(self) -> None:
+        key, source = site_build.resolve_api_key({}, {"VITE_GEMINI_API_KEY": "from-dotenv"})
+        self.assertEqual((key, source), ("from-dotenv", "dotenv"))
+
+    def test_dotenv_can_be_disabled(self) -> None:
+        key, source = site_build.resolve_api_key(
+            {"SUPERBOT_DISABLE_DOTENV": "1"}, {"VITE_GEMINI_API_KEY": "from-dotenv"}
+        )
+        self.assertEqual((key, source), ("", "none"))
+
+    def test_dotenv_parser_handles_quotes_comments_and_prefixes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / ".env"
+            env_file.write_text(
+                "# comment\n"
+                "VITE_GEMINI_API_KEY=\"quoted-key\"\n"
+                "OTHER_SECRET=do-not-expose\n"
+                "\n"
+                "VITE_NAME='single'\n",
+                encoding="utf-8",
+            )
+            values = site_build.load_dotenv(env_file)
+        self.assertEqual(values, {"VITE_GEMINI_API_KEY": "quoted-key", "VITE_NAME": "single"})
+        self.assertNotIn("OTHER_SECRET", values)
+
+
 class CleanBuildTests(unittest.TestCase):
     def test_cli_build_from_scratch(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "site"
+            env = dict(os.environ, SUPERBOT_DISABLE_DOTENV="1")
+            env.pop("VITE_GEMINI_API_KEY", None)
             result = subprocess.run(
                 [sys.executable, str(SITE_ROOT / "build.py"), "--out", str(out)],
                 capture_output=True,
                 text=True,
                 cwd=str(REPO_ROOT),
+                env=env,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((out / "index.html").is_file())

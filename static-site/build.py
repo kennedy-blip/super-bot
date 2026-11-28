@@ -30,36 +30,98 @@ DEFAULT_OUT = SITE_ROOT / "dist"
 VENV = SITE_ROOT / ".venv"
 
 
+VENDOR = SITE_ROOT / ".vendor"
+
+
+def _pip(target: Path) -> bool:
+    """Install requirements into ``target``; True on success."""
+    cmd = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+           "--quiet", "--target", str(target), "-r", str(SITE_ROOT / "requirements.txt")]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode == 0:
+        return True
+    # Some base images ship pip without a working wheel cache/SSL; retry after
+    # bootstrapping pip itself.
+    subprocess.run([sys.executable, "-m", "ensurepip", "--upgrade"], capture_output=True)
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(result.stdout[-2000:], result.stderr[-2000:], file=sys.stderr)
+    return result.returncode == 0
+
+
 def _bootstrap_jinja2() -> None:
-    """Ensure Jinja2 is importable, installing it into a local venv if needed."""
+    """Make Jinja2 importable without assuming a prepared build image.
+
+    Order of preference: already installed -> previously vendored copy ->
+    ``pip install --target`` into the repo (ignored by git) -> throwaway venv.
+    ``--target`` is preferred over a venv because it only needs pip, not
+    ``ensurepip``/venv support, which some build images omit.
+    """
     try:
         import jinja2  # noqa: F401
         return
     except ModuleNotFoundError:
         pass
 
+    if (VENDOR / "jinja2").is_dir():
+        sys.path.insert(0, str(VENDOR))
+        import jinja2  # noqa: F401
+        return
+
+    print("[build] Jinja2 missing - installing into static-site/.vendor", file=sys.stderr)
+    if _pip(VENDOR):
+        sys.path.insert(0, str(VENDOR))
+        import jinja2  # noqa: F401
+        return
+
     venv_python = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not venv_python.exists():
-        print("[build] Jinja2 missing - creating build virtualenv", file=sys.stderr)
+        print("[build] falling back to a build virtualenv", file=sys.stderr)
         subprocess.run([sys.executable, "-m", "venv", str(VENV)], check=True)
-
-    print("[build] installing requirements.txt", file=sys.stderr)
     subprocess.run(
-        [
-            str(venv_python),
-            "-m",
-            "pip",
-            "install",
-            "--disable-pip-version-check",
-            "--quiet",
-            "-r",
-            str(SITE_ROOT / "requirements.txt"),
-        ],
+        [str(venv_python), "-m", "pip", "install", "--disable-pip-version-check",
+         "--quiet", "-r", str(SITE_ROOT / "requirements.txt")],
         check=True,
     )
-    # Re-run this script with the venv interpreter so the rest of the build
-    # always sees the pinned Jinja2.
     os.execv(str(venv_python), [str(venv_python), str(Path(__file__).resolve()), *sys.argv[1:]])
+
+
+def load_dotenv(path: Path) -> dict:
+    """Parse a Vite-style .env file (KEY=VALUE, # comments, optional quotes).
+
+    Only ``VITE_``-prefixed keys are returned, mirroring what Vite exposes to
+    the client bundle. This preserves the previous build's behaviour, where a
+    committed .env supplied VITE_GEMINI_API_KEY at build time.
+    """
+    values: dict[str, str] = {}
+    if not path.is_file():
+        return values
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        if not key.startswith("VITE_"):
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        values[key] = value
+    return values
+
+
+def resolve_api_key(process_env: dict, dotenv: dict) -> tuple[str, str]:
+    """Return (key, source). Process env wins over .env, like Vite."""
+    disabled = str(process_env.get("SUPERBOT_DISABLE_DOTENV", "")).lower() in ("1", "true", "yes")
+    from_env = (process_env.get("VITE_GEMINI_API_KEY") or "").strip()
+    if from_env:
+        return from_env, "env"
+    if not disabled:
+        from_dotenv = (dotenv.get("VITE_GEMINI_API_KEY") or "").strip()
+        if from_dotenv:
+            return from_dotenv, "dotenv"
+    return "", "none"
 
 
 def load_site_data() -> dict:
@@ -94,8 +156,13 @@ def build_with_env(output: Path, env_vars: dict | None = None) -> Path:
     # A preconfigured key can be injected at build time (Render env var).
     # It is never committed: the value only ever lands in the ignored build
     # output, exactly like the previous Vite build did with VITE_GEMINI_API_KEY.
-    env_source = os.environ if env_vars is None else env_vars
-    preconfigured_key = (env_source.get("VITE_GEMINI_API_KEY") or "").strip()
+    if env_vars is None:
+        process_env = dict(os.environ)
+        dotenv = load_dotenv(REPO_ROOT / ".env")
+    else:
+        process_env = dict(env_vars)
+        dotenv = {}
+    preconfigured_key, api_key_source = resolve_api_key(process_env, dotenv)
 
     page = env.get_template("index.html").render(
         site=site["site"],
@@ -143,6 +210,7 @@ def build_with_env(output: Path, env_vars: dict | None = None) -> Path:
                 "pages": ["index.html"],
                 "features": [feature["title"] for feature in site["site"]["features"]],
                 "preconfiguredApiKey": bool(preconfigured_key),
+                "apiKeySource": api_key_source,
             },
             indent=2,
         )
