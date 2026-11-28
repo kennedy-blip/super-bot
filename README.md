@@ -60,14 +60,14 @@ nothing to set up manually.
 
 2. **Set up your API key** (choose one method)
 
-   **Method A: Environment file**
-   ```bash
-   cp .env.example .env
-   # Edit .env and add your key
-   VITE_GEMINI_API_KEY=your_api_key_here
-   ```
+   **Method A: Environment file** — the repository already tracks `.env`
+   with `VITE_GEMINI_API_KEY`, and the build bakes it into
+   `static/js/site-config.js`. For a fork, copy `.env.example` and use your
+   own key.
 
    **Method B: Settings UI** — open the site, click ⚙️, paste your key.
+   A key entered here is stored in the browser only and overrides nothing
+   at build time.
 
 3. **Build the site**
    ```bash
@@ -185,7 +185,11 @@ The app automatically tries multiple models. If all fail:
 
 ## 🔒 Privacy & Security
 
-- API keys are stored in localStorage (browser only)
+- A preconfigured key from `.env` is rendered into the published
+  `static/js/site-config.js`, so it is visible to anyone who views the page
+  source. Treat that key as public: use a restricted key for deployment, or
+  leave `.env` unset and let each visitor supply a key in Settings.
+- Keys entered in the Settings UI are stored in localStorage (browser only)
 - Incognito mode prevents message persistence
 - No data is sent to any server except Google's Gemini API
 - All processing happens in the browser; only Gemini API calls leave the page
