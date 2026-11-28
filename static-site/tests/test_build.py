@@ -17,6 +17,8 @@ sys.path.insert(0, str(SITE_ROOT))
 
 import build as site_build  # noqa: E402
 
+site_build._bootstrap_jinja2()  # CI runners ship a bare Python
+
 
 class BuildTests(unittest.TestCase):
     @classmethod

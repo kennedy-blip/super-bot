@@ -139,6 +139,7 @@ def build(output: Path, env_vars: dict | None = None) -> Path:
 
 def build_with_env(output: Path, env_vars: dict | None = None) -> Path:
     """Render the site. ``env_vars`` overrides the process environment."""
+    _bootstrap_jinja2()  # also makes the library API safe on bare interpreters
     from jinja2 import Environment, FileSystemLoader, select_autoescape
 
     site = load_site_data()
