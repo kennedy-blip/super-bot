@@ -1,0 +1,76 @@
+name: Verify production build
+
+# Mirrors Render's build contract on a clean Linux runner: the repository is
+# checked out fresh and the same command Render runs is executed here.
+on:
+  push:
+    branches:
+      - "arena/**"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Show build environment
+        run: |
+          node --version
+          npm --version
+          python3 --version
+          echo "tracked node_modules entries: $(git ls-files node_modules | wc -l)"
+
+      - name: Production build command (exactly Render's setting)
+        env:
+          SUPERBOT_DISABLE_DOTENV: "1"
+        # Render service srv-d61sulpr0fns73d3qlug:
+        #   Build Command: npm ci && ./node_modules/.bin/vite build
+        #   Publish Directory: dist
+        run: npm ci && ./node_modules/.bin/vite build
+
+      - name: Assert published output
+        run: |
+          set -euo pipefail
+          for f in index.html build-info.json static/css/site.css static/js/app.js static/js/site-config.js; do
+            test -f "dist/$f" || { echo "missing dist/$f"; exit 1; }
+          done
+          ! grep -q AIza dist/static/js/site-config.js || { echo "API key leaked into artifact"; exit 1; }
+          python3 - <<'PY'
+          import json
+          info = json.load(open("dist/build-info.json"))
+          assert info["generator"] == "python-jinja2", info
+          assert info["app"] == "SuperBot", info
+          print("artifact:", info)
+          PY
+
+      - name: Unit and interaction tests
+        env:
+          SUPERBOT_DISABLE_DOTENV: "1"
+        # Each suite is a separate step so a failure names the culprit instead
+        # of only "process exited 1".
+        run: python3 -m unittest discover -s static-site/tests -p 'test_build.py'
+
+      - name: Interaction tests (jsdom) against the published artifact
+        env:
+          SUPERBOT_DISABLE_DOTENV: "1"
+        run: |
+          ls node_modules/jsdom >/dev/null
+          node static-site/tests/test_interactions.cjs --built
+
+      # Artifacts support browser preview, so the replacement can be clicked
+      # through on a real host before the production cutover.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: superbot-site
+          path: dist/
+          if-no-files-found: error

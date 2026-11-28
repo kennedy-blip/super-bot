@@ -1,0 +1,17 @@
+# Build output
+dist/
+static-site/dist/
+static-site/.venv/
+
+# Dependencies
+node_modules/
+
+# Local environment and editor files
+.env
+.env.local
+.env.*.local
+.DS_Store
+*.log
+__pycache__/
+*.py[cod]
+static-site/.vendor/

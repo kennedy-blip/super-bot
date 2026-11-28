@@ -1,0 +1,112 @@
+{
+  "name": "SuperBot",
+  "title": "AI Chat Assistant - Gemini Powered",
+  "tagline": "Powered by Gemini",
+  "generator": "python-jinja2",
+  "storageKeys": {
+    "settings": "ai-chat-settings",
+    "messages": "ai-chat-messages",
+    "model": "gemini_model"
+  },
+  "models": [
+    "gemini-1.5-flash-latest",
+    "gemini-1.5-pro-latest"
+  ],
+  "gemini": {
+    "endpoint": "https://generativelanguage.googleapis.com/v1/models",
+    "action": "generateContent",
+    "generationConfig": {
+      "temperature": 0.9,
+      "topK": 40,
+      "topP": 0.95,
+      "maxOutputTokens": 8192
+    },
+    "safetySettings": [
+      { "category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE" },
+      { "category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE" },
+      { "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE" },
+      { "category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE" }
+    ]
+  },
+  "welcome": {
+    "heading": "Welcome to AI Assistant",
+    "subheading": "Your intelligent companion powered by Google Gemini",
+    "cta": "Set up your API Key"
+  },
+  "features": [
+    {
+      "id": "voice",
+      "title": "Voice Input",
+      "description": "Speak to chat using your microphone"
+    },
+    {
+      "id": "image",
+      "title": "Image Analysis",
+      "description": "Upload images for AI analysis"
+    },
+    {
+      "id": "video",
+      "title": "Video Support",
+      "description": "Upload videos for content analysis"
+    },
+    {
+      "id": "screen",
+      "title": "Screen Share",
+      "description": "Capture your screen for analysis"
+    },
+    {
+      "id": "folder",
+      "title": "Folder Upload",
+      "description": "Upload entire folders of files"
+    },
+    {
+      "id": "incognito",
+      "title": "Incognito Mode",
+      "description": "Double-tap to hide content on mobile"
+    }
+  ],
+  "settings": {
+    "title": "Settings",
+    "apiKeyLabel": "Gemini API Key",
+    "apiKeyPlaceholder": "Enter your Gemini API key",
+    "apiKeyHelpPrefix": "Get your API key from",
+    "apiKeyHelpLinkText": "Google AI Studio",
+    "apiKeyHelpUrl": "https://makersuite.google.com/app/apikey",
+    "incognitoLabel": "Incognito Mode",
+    "incognitoHelp": "Double-tap to hide/show content on mobile",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "chat": {
+    "placeholder": "Type a message...",
+    "placeholderDisabled": "Please set your API key in settings",
+    "attachmentFallback": "Please analyze these attachments",
+    "listening": "Listening... Speak now",
+    "noResponse": "No response generated",
+    "thinking": "Assistant is thinking",
+    "clearChat": "Clear chat",
+    "openSettings": "Settings",
+    "uploadFile": "Upload file",
+    "uploadFolder": "Upload folder",
+    "captureScreen": "Capture screen",
+    "startVoice": "Start voice input",
+    "stopVoice": "Stop recording",
+    "userLabel": "You",
+    "assistantLabel": "Assistant"
+  },
+  "incognito": {
+    "hiddenTitle": "Content Hidden",
+    "hiddenHint": "Double-tap to reveal",
+    "badgeOn": "🕶️ Incognito",
+    "badgeHidden": "👁️ Hidden"
+  },
+  "errors": {
+    "noApiKey": "Please set your Gemini API key in settings",
+    "requestFailed": "Request failed",
+    "network": "Network error",
+    "unknown": "Unknown error",
+    "generic": "An error occurred",
+    "failedResponse": "Failed to get response",
+    "readFile": "Failed to read file"
+  }
+}
