@@ -67,8 +67,10 @@ jobs:
           ls node_modules/jsdom >/dev/null
           node static-site/tests/test_interactions.cjs --built
 
+      # Artifacts support browser preview, so the replacement can be clicked
+      # through on a real host before the production cutover.
       - uses: actions/upload-artifact@v4
         with:
-          name: superbot-dist
+          name: superbot-site
           path: dist/
           if-no-files-found: error
