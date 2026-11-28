@@ -56,8 +56,15 @@ jobs:
       - name: Unit and interaction tests
         env:
           SUPERBOT_DISABLE_DOTENV: "1"
+        # Each suite is a separate step so a failure names the culprit instead
+        # of only "process exited 1".
+        run: python3 -m unittest discover -s static-site/tests -p 'test_build.py'
+
+      - name: Interaction tests (jsdom) against the published artifact
+        env:
+          SUPERBOT_DISABLE_DOTENV: "1"
         run: |
-          python3 -m unittest discover -s static-site/tests -p 'test_build.py'
+          ls node_modules/jsdom >/dev/null
           node static-site/tests/test_interactions.cjs --built
 
       - uses: actions/upload-artifact@v4
